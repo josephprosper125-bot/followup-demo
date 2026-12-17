@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOLLOWUP | Sales Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#17233b}
+header{background:#101b35;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px}
+.brand span{color:#6b91ff}
+header small{color:#b9c7e5}
+.container{max-width:1100px;margin:35px auto;padding:0 20px}
+.welcome{margin-bottom:25px}
+.welcome h1{margin-bottom:5px}
+.welcome p{color:#718096}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.stat,.panel{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 15px #17233b0a}
+.stat small{color:#718096}
+.stat h2{margin:12px 0 0;font-size:29px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
+button{border:0;border-radius:7px;padding:12px 18px;background:#315fe9;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e9efff;color:#315fe9}
+.panel h3{margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #edf0f5;font-size:13px}
+th{color:#718096}
+.status{padding:5px 9px;border-radius:20px;background:#fff3d9;color:#986300}
+.empty{text-align:center;padding:30px;color:#8290a5}
+input,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #dce2ed;border-radius:7px}
+label{font-size:13px;font-weight:bold}
+.modal{display:none;position:fixed;inset:0;background:#101b3580;align-items:center;justify-content:center;padding:15px}
+.modal-content{background:white;padding:25px;border-radius:12px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.modal-content h2{margin-top:0}
+.close{float:right;background:#edf0f5;color:#333;padding:7px 11px}
+footer{text-align:center;color:#8995a8;padding:35px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{min-width:650px}.table-wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">FOLLOW<span>UP</span></div>
+ <small>YOUR BUSINESS. UNDER CONTROL.</small>
+</header>
+
+<main class="container">
+ <section class="welcome">
+  <h1>Good business starts here.</h1>
+  <p>Manage your enquiries, follow-ups and sales in one place.</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><small>Total customers</small><h2 id="customers">0</h2></div>
+  <div class="stat"><small>Follow-ups due</small><h2 id="due">0</h2></div>
+  <div class="stat"><small>Won deals</small><h2 id="won">0</h2></div>
+  <div class="stat"><small>Revenue won</small><h2 id="revenue">$0</h2></div>
+ </section>
+
+ <div class="actions">
+  <button onclick="openModal()">+ Add enquiry</button>
+  <button class="secondary" onclick="exportData()">Export records</button>
+ </div>
+
+ <section class="panel">
+  <h3>Customer enquiries</h3>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>Customer</th><th>Service</th><th>Value</th><th>Follow-up</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody id="records">
+     <tr><td colspan="6" class="empty">No enquiries yet. Add your first customer.</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <button class="close" onclick="closeModal()">X</button>
+  <h2>New enquiry</h2>
+  <form id="form">
+   <label>Customer name</label>
+   <input id="name" required placeholder="Enter customer name">
+   <label>Service requested</label>
+   <input id="service" required placeholder="e.g. Cleaning service">
+   <label>Quotation amount (USD)</label>
+   <input id="value" type="number" min="0" required placeholder="100">
+   <label>Follow-up date</label>
+   <input id="date" type="date" required>
+   <label>Status</label>
+   <select id="status">
+    <option>New enquiry</option>
+    <option>Contacted</option>
+    <option>Won</option>
+    <option>Lost</option>
+   </select>
+   <button type="submit">Save enquiry</button>
+  </form>
+ </div>
+</div>
+
+<footer>FOLLOWUP © 2026 | Helping businesses grow smarter.</footer>
+
+<script>
+let leads=JSON.parse(localStorage.getItem("followup_leads")||"[]");
+const $=id=>document.getElementById(id);
+
+function save(){
+ localStorage.setItem("followup_leads",JSON.stringify(leads));
+ render();
+}
+
+function openModal(){$("modal").style.display="flex"}
+function closeModal(){$("modal").style.display="none"}
+
+$("form").addEventListener("submit",function(e){
+ e.preventDefault();
+ leads.push({
+  id:Date.now(),
+  name:$("name").value.trim(),
+  service:$("service").value.trim(),
+  value:Number($("value").value),
+  date:$("date").value,
+  status:$("status").value
+ });
+ save();
+ this.reset();
+ closeModal();
+});
+
+function updateStatus(id,status){
+ leads=leads.map(x=>x.id===id?{...x,status}:x);
+ save();
+}
+
+function removeLead(id){
+ if(confirm("Delete this enquiry?")){
+  leads=leads.filter(x=>x.id!==id);
+  save();
+ }
+}
+
+function render(){
+ const today=new Date().toISOString().slice(0,10);
+ $("customers").textContent=leads.length;
+ $("due").textContent=leads.filter(x=>x.date<=today&&x.status!=="Won"&&x.status!=="Lost").length;
+ $("won").textContent=leads.filter(x=>x.status==="Won").length;
+ const total=leads.filter(x=>x.status==="Won").reduce((sum,x)=>sum+x.value,0);
+ $("revenue").textContent="$"+total.toLocaleString();
+
+ $("records").innerHTML=leads.length?leads.map(x=>`
+ <tr>
+  <td>${escapeHTML(x.name)}</td>
+  <td>${escapeHTML(x.service)}</td>
+  <td>$${x.value.toLocaleString()}</td>
+  <td>${escapeHTML(x.date)}</td>
+  <td><span class="status">${escapeHTML(x.status)}</span></td>
+  <td>
+   <select onchange="updateStatus(${x.id},this.value)">
+    <option ${x.status==="New enquiry"?"selected":""}>New enquiry</option>
+    <option ${x.status==="Contacted"?"selected":""}>Contacted</option>
+    <option ${x.status==="Won"?"selected":""}>Won</option>
+    <option ${x.status==="Lost"?"selected":""}>Lost</option>
+   </select>
+   <button class="secondary" onclick="removeLead(${x.id})">Delete</button>
+  </td>
+ </tr>`).join(""):'<tr><td colspan="6" class="empty">No enquiries yet. Add your first customer.</td></tr>';
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(leads,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="followup-records.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
