@@ -5,10 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FOLLOWUP | Sales Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#17233b}
-header{background:#101b35;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+header{background:#101b35;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-size:25px;font-weight:800;letter-spacing:2px}
 .brand span{color:#6b91ff}
 header small{color:#b9c7e5}
@@ -22,6 +23,7 @@ header small{color:#b9c7e5}
 .stat h2{margin:12px 0 0;font-size:29px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
 button{border:0;border-radius:7px;padding:12px 18px;background:#315fe9;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:#e9efff;color:#315fe9}
 .panel h3{margin-top:0}
 table{width:100%;border-collapse:collapse;margin-top:15px}
@@ -31,21 +33,188 @@ th{color:#718096}
 .empty{text-align:center;padding:30px;color:#8290a5}
 input,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #dce2ed;border-radius:7px}
 label{font-size:13px;font-weight:bold}
-.modal{display:none;position:fixed;inset:0;background:#101b3580;align-items:center;justify-content:center;padding:15px}
+.modal{display:none;position:fixed;inset:0;background:#101b3580;align-items:center;justify-content:center;padding:15px;z-index:5}
 .modal-content{background:white;padding:25px;border-radius:12px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 .modal-content h2{margin-top:0}
 .close{float:right;background:#edf0f5;color:#333;padding:7px 11px}
 footer{text-align:center;color:#8995a8;padding:35px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{min-width:650px}.table-wrap{overflow-x:auto}}
+#authPanel{max-width:440px;margin:45px auto}
+#message{padding:12px;border-radius:7px;background:#edf2ff;color:#2548a5;margin:12px 0;display:none;font-size:14px}
+#message.error{background:#fff0f0;color:#a12626}
+#message.success{background:#eaf8ee;color:#176b35}
+#app{display:none}
+.account{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account span{font-size:13px;color:#d5def3}
+@media(max-width:700px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ table{min-width:650px}
+ .table-wrap{overflow-x:auto}
+}
+
+/* FOLLOWUP premium visual refresh — functionality and element IDs preserved */
+:root{
+  color-scheme:dark;
+  --bg:#080d1b;
+  --surface:#111a2e;
+  --surface-2:#16223a;
+  --line:rgba(164,184,225,.14);
+  --muted:#9aa9c5;
+  --text:#eef3ff;
+  --blue:#6d8cff;
+  --violet:#9b7bff;
+  --green:#47d6a0;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{
+  min-height:100vh;margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(67,96,205,.25),transparent 38%),
+    radial-gradient(ellipse at 88% 12%,rgba(132,82,222,.18),transparent 32%),
+    linear-gradient(145deg,#080d1b 0%,#0c1426 55%,#0a1020 100%);
+}
+header{
+  min-height:82px;padding:18px clamp(20px,6vw,88px);
+  background:rgba(9,15,30,.78);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.brand{font-size:22px;font-weight:850;letter-spacing:2.5px;color:#f5f7ff}
+.brand span{color:#8ba5ff}
+header small{color:#94a4c4;letter-spacing:1.4px;font-size:10px;font-weight:700}
+.account{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.account span{font-size:13px;color:#c4d0e8}
+.container{max-width:1180px;margin:46px auto;padding:0 clamp(18px,4vw,34px)}
+.welcome{margin-bottom:30px}
+.welcome h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.3px;margin:0 0 8px;color:#f5f7ff}
+.welcome p{color:var(--muted);font-size:15px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.stat,.panel{
+  background:linear-gradient(145deg,rgba(22,34,58,.94),rgba(15,25,44,.96));
+  border:1px solid var(--line);border-radius:17px;padding:23px;
+  box-shadow:0 16px 45px rgba(0,0,0,.18);
+}
+.stat{position:relative;overflow:hidden;min-height:125px}
+.stat:after{
+  content:"";position:absolute;width:100px;height:100px;right:-38px;top:-42px;
+  border-radius:50%;background:rgba(109,140,255,.10);filter:blur(2px)
+}
+.stat small{color:#9eacc7;font-size:12px;font-weight:650;letter-spacing:.3px}
+.stat h2{margin:14px 0 0;font-size:32px;letter-spacing:-1px;color:#f4f7ff}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}
+button{
+  border:1px solid transparent;border-radius:10px;padding:12px 18px;
+  background:linear-gradient(110deg,#547cff,#8065ee);color:white;
+  font-weight:700;cursor:pointer;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+  box-shadow:0 7px 20px rgba(82,111,236,.2)
+}
+button:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 10px 24px rgba(82,111,236,.28)}
+button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+button.secondary{
+  background:rgba(128,151,199,.10);border-color:rgba(164,184,225,.17);
+  color:#dce6ff;box-shadow:none
+}
+.panel h3{margin:0 0 5px;font-size:18px;color:#f2f5ff}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{text-align:left;padding:15px 11px;border-bottom:1px solid rgba(164,184,225,.10);font-size:13px}
+th{color:#91a2c2;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:750}
+td{color:#dbe4f7}
+tr:last-child td{border-bottom:0}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;background:rgba(245,184,77,.13);color:#ffd27b;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:36px;color:#8797b5}
+input,select{
+  width:100%;padding:13px 14px;margin:8px 0 17px;
+  border:1px solid rgba(164,184,225,.19);border-radius:10px;
+  background:#0b1427;color:#edf3ff;font:inherit;outline:none
+}
+input:focus,select:focus{border-color:#7894ff;box-shadow:0 0 0 3px rgba(109,140,255,.14)}
+input::placeholder{color:#7182a3}
+label{font-size:12px;font-weight:700;color:#b9c7e2;letter-spacing:.2px}
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(2,6,16,.78);
+  align-items:center;justify-content:center;padding:15px;z-index:5;backdrop-filter:blur(7px)
+}
+.modal-content{
+  background:linear-gradient(145deg,#172440,#101a30);border:1px solid var(--line);
+  padding:28px;border-radius:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,.45)
+}
+.modal-content h2{margin-top:0;color:#f4f7ff}
+.close{float:right;background:rgba(128,151,199,.13);color:#dce6ff;padding:7px 11px;box-shadow:none}
+footer{text-align:center;color:#7182a2;padding:36px 16px;font-size:12px}
+#authPanel{
+  max-width:465px;margin:clamp(55px,10vh,105px) auto;padding:38px;
+  background:linear-gradient(150deg,rgba(24,38,66,.97),rgba(13,22,41,.98));
+  border:1px solid rgba(155,177,230,.19);border-radius:22px;
+  box-shadow:0 28px 90px rgba(0,0,0,.38),0 0 55px rgba(88,111,225,.10);
+  position:relative;overflow:hidden
+}
+#authPanel:before{
+  content:"FOLLOWUP  /  BUSINESS WORKSPACE";display:block;margin-bottom:24px;
+  color:#91a8ff;font-size:10px;font-weight:800;letter-spacing:2px
+}
+#authPanel:after{
+  content:"";position:absolute;left:0;top:0;width:100%;height:3px;
+  background:linear-gradient(90deg,#5f83ff,#a27bff,#54d6c0)
+}
+#authTitle{font-size:28px;letter-spacing:-.8px;color:#f4f7ff;margin:0 0 8px}
+#authDescription{color:#9eacc7;font-size:14px;line-height:1.6;margin:0 0 24px}
+#authButton{margin-top:5px;min-height:47px}
+#switchText{color:#9eacc7}
+#switchButton{margin-left:5px;padding:8px 11px;font-size:12px}
+#message{padding:12px 14px;border-radius:10px;background:rgba(109,140,255,.13);color:#cbd8ff;border:1px solid rgba(109,140,255,.2);margin:12px 0;font-size:13px}
+#message.error{background:rgba(255,92,110,.12);color:#ffb8c0;border-color:rgba(255,92,110,.2)}
+#message.success{background:rgba(71,214,160,.12);color:#a6f2d3;border-color:rgba(71,214,160,.2)}
+#app{display:none}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  header{padding:16px 20px}
+  header .account>small{display:none}
+  .container{margin:30px auto}
+  #authPanel{margin:38px 16px;padding:28px 22px}
+  .stat,.panel{padding:18px}
+  .stat h2{font-size:27px}
+  table{min-width:650px}
+  .table-wrap{overflow-x:auto}
+}
+
 </style>
 </head>
 <body>
+
 <header>
  <div class="brand">FOLLOW<span>UP</span></div>
- <small>YOUR BUSINESS. UNDER CONTROL.</small>
+ <div class="account">
+  <small>YOUR BUSINESS. UNDER CONTROL.</small>
+  <span id="userEmail"></span>
+  <button id="logoutButton" class="secondary" style="display:none" onclick="logout()">Log out</button>
+ </div>
 </header>
 
-<main class="container">
+<section id="authPanel" class="panel">
+ <h2 id="authTitle">Welcome to FOLLOWUP</h2>
+ <p id="authDescription">Sign in to manage your customer enquiries and sales.</p>
+
+ <div id="message"></div>
+
+ <form id="authForm">
+  <label>Email address</label>
+  <input id="email" type="email" required placeholder="you@example.com">
+  <label>Password</label>
+  <input id="password" type="password" required minlength="6" placeholder="At least 6 characters">
+  <button id="authButton" type="submit" style="width:100%">Sign in</button>
+ </form>
+
+ <p style="font-size:14px;text-align:center">
+  <span id="switchText">Don't have an account?</span>
+  <button type="button" class="secondary" id="switchButton" onclick="toggleAuth()">Create account</button>
+ </p>
+</section>
+
+<main class="container" id="app">
  <section class="welcome">
   <h1>Good business starts here.</h1>
   <p>Manage your enquiries, follow-ups and sales in one place.</p>
@@ -71,7 +240,7 @@ footer{text-align:center;color:#8995a8;padding:35px}
      <tr><th>Customer</th><th>Service</th><th>Value</th><th>Follow-up</th><th>Status</th><th>Action</th></tr>
     </thead>
     <tbody id="records">
-     <tr><td colspan="6" class="empty">No enquiries yet. Add your first customer.</td></tr>
+     <tr><td colspan="6" class="empty">Loading enquiries...</td></tr>
     </tbody>
    </table>
   </div>
@@ -88,7 +257,7 @@ footer{text-align:center;color:#8995a8;padding:35px}
    <label>Service requested</label>
    <input id="service" required placeholder="e.g. Cleaning service">
    <label>Quotation amount (USD)</label>
-   <input id="value" type="number" min="0" required placeholder="100">
+   <input id="value" type="number" min="0" step="0.01" required placeholder="100">
    <label>Follow-up date</label>
    <input id="date" type="date" required>
    <label>Status</label>
@@ -98,7 +267,7 @@ footer{text-align:center;color:#8995a8;padding:35px}
     <option>Won</option>
     <option>Lost</option>
    </select>
-   <button type="submit">Save enquiry</button>
+   <button id="saveButton" type="submit">Save enquiry</button>
   </form>
  </div>
 </div>
@@ -106,85 +275,291 @@ footer{text-align:center;color:#8995a8;padding:35px}
 <footer>FOLLOWUP © 2026 | Helping businesses grow smarter.</footer>
 
 <script>
-let leads=JSON.parse(localStorage.getItem("followup_leads")||"[]");
-const $=id=>document.getElementById(id);
+// FOLLOWUP SUPABASE CONNECTION
+const SUPABASE_URL = "https://flsafbfrsvfqtoesocel.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ayUvY3G5X_euU7KIJKuE8A_9ZdSY7w6";
 
-function save(){
- localStorage.setItem("followup_leads",JSON.stringify(leads));
- render();
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let leads = [];
+let signupMode = false;
+
+function showMessage(message,type="info"){
+ const box=$("message");
+ box.textContent=message;
+ box.className=type;
+ box.style.display="block";
 }
 
-function openModal(){$("modal").style.display="flex"}
-function closeModal(){$("modal").style.display="none"}
+function hideMessage(){
+ $("message").style.display="none";
+}
 
-$("form").addEventListener("submit",function(e){
+function toggleAuth(){
+ signupMode=!signupMode;
+ hideMessage();
+
+ $("authTitle").textContent=signupMode?"Create your FOLLOWUP account":"Welcome to FOLLOWUP";
+ $("authDescription").textContent=signupMode?
+  "Create an account to start managing your business.":
+  "Sign in to manage your customer enquiries and sales.";
+ $("authButton").textContent=signupMode?"Create account":"Sign in";
+ $("switchText").textContent=signupMode?"Already have an account?":"Don't have an account?";
+ $("switchButton").textContent=signupMode?"Sign in":"Create account";
+}
+
+$("authForm").addEventListener("submit",async function(e){
  e.preventDefault();
- leads.push({
-  id:Date.now(),
-  name:$("name").value.trim(),
-  service:$("service").value.trim(),
-  value:Number($("value").value),
-  date:$("date").value,
-  status:$("status").value
- });
- save();
- this.reset();
- closeModal();
+ hideMessage();
+
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ const button=$("authButton");
+
+ button.disabled=true;
+ button.textContent="Please wait...";
+
+ try{
+  if(signupMode){
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error) throw error;
+
+   if(data.session){
+    showMessage("Account created successfully!","success");
+   }else{
+    showMessage("Account created. Please check your email for a confirmation link, then sign in.","success");
+   }
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error) throw error;
+   showMessage("Signed in successfully!","success");
+  }
+ }catch(error){
+  showMessage(error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent=signupMode?"Create account":"Sign in";
+ }
 });
 
-function updateStatus(id,status){
- leads=leads.map(x=>x.id===id?{...x,status}:x);
- save();
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error) alert(error.message);
 }
 
-function removeLead(id){
- if(confirm("Delete this enquiry?")){
-  leads=leads.filter(x=>x.id!==id);
-  save();
+async function handleSession(session){
+ currentUser=session?.user||null;
+
+ if(currentUser){
+  $("authPanel").style.display="none";
+  $("app").style.display="block";
+  $("logoutButton").style.display="inline-block";
+  $("userEmail").textContent=currentUser.email||"";
+  await loadLeads();
+ }else{
+  $("authPanel").style.display="block";
+  $("app").style.display="none";
+  $("logoutButton").style.display="none";
+  $("userEmail").textContent="";
+  leads=[];
  }
 }
 
-function render(){
- const today=new Date().toISOString().slice(0,10);
- $("customers").textContent=leads.length;
- $("due").textContent=leads.filter(x=>x.date<=today&&x.status!=="Won"&&x.status!=="Lost").length;
- $("won").textContent=leads.filter(x=>x.status==="Won").length;
- const total=leads.filter(x=>x.status==="Won").reduce((sum,x)=>sum+x.value,0);
- $("revenue").textContent="$"+total.toLocaleString();
+db.auth.onAuthStateChange((event,session)=>{
+ setTimeout(()=>handleSession(session),0);
+});
 
- $("records").innerHTML=leads.length?leads.map(x=>`
- <tr>
-  <td>${escapeHTML(x.name)}</td>
-  <td>${escapeHTML(x.service)}</td>
-  <td>$${x.value.toLocaleString()}</td>
-  <td>${escapeHTML(x.date)}</td>
-  <td><span class="status">${escapeHTML(x.status)}</span></td>
-  <td>
-   <select onchange="updateStatus(${x.id},this.value)">
-    <option ${x.status==="New enquiry"?"selected":""}>New enquiry</option>
-    <option ${x.status==="Contacted"?"selected":""}>Contacted</option>
-    <option ${x.status==="Won"?"selected":""}>Won</option>
-    <option ${x.status==="Lost"?"selected":""}>Lost</option>
-   </select>
-   <button class="secondary" onclick="removeLead(${x.id})">Delete</button>
-  </td>
- </tr>`).join(""):'<tr><td colspan="6" class="empty">No enquiries yet. Add your first customer.</td></tr>';
+async function loadLeads(){
+ if(!currentUser)return;
+
+ $("records").innerHTML='<tr><td colspan="6" class="empty">Loading enquiries...</td></tr>';
+
+ const {data,error}=await db
+  .from("leads")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("records").innerHTML='<tr><td colspan="6" class="empty">Could not load records. Please refresh.</td></tr>';
+  console.error(error);
+  return;
+ }
+
+ leads=data||[];
+ render();
+}
+
+function openModal(){
+ $("modal").style.display="flex";
+}
+
+function closeModal(){
+ $("modal").style.display="none";
+}
+
+$("form").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ if(!currentUser){
+  alert("Please sign in first.");
+  return;
+ }
+
+ const button=$("saveButton");
+ button.disabled=true;
+ button.textContent="Saving...";
+
+ const newLead={
+  user_id:currentUser.id,
+  customer_name:$("name").value.trim(),
+  service:$("service").value.trim(),
+  quotation_amount:Number($("value").value),
+  follow_up_date:$("date").value,
+  status:$("status").value
+ };
+
+ try{
+  const {error}=await db.from("leads").insert(newLead);
+  if(error)throw error;
+
+  this.reset();
+  closeModal();
+  await loadLeads();
+  alert("Enquiry saved successfully!");
+ }catch(error){
+  alert("Could not save enquiry: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Save enquiry";
+ }
+});
+
+async function updateStatus(id,status){
+ if(!currentUser)return;
+
+ const {error}=await db
+  .from("leads")
+  .update({status})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error){
+  alert("Could not update status: "+error.message);
+  await loadLeads();
+  return;
+ }
+
+ await loadLeads();
+}
+
+async function removeLead(id){
+ if(!currentUser)return;
+
+ if(!confirm("Delete this enquiry?"))return;
+
+ const {error}=await db
+  .from("leads")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error){
+  alert("Could not delete enquiry: "+error.message);
+  return;
+ }
+
+ await loadLeads();
 }
 
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function getToday(){
+ const now=new Date();
+ const year=now.getFullYear();
+ const month=String(now.getMonth()+1).padStart(2,"0");
+ const day=String(now.getDate()).padStart(2,"0");
+ return `${year}-${month}-${day}`;
+}
+
+function render(){
+ const today=getToday();
+
+ $("customers").textContent=leads.length;
+
+ $("due").textContent=leads.filter(x=>
+  x.follow_up_date&&
+  x.follow_up_date<=today&&
+  x.status!=="Won"&&
+  x.status!=="Lost"
+ ).length;
+
+ $("won").textContent=leads.filter(x=>x.status==="Won").length;
+
+ const total=leads
+  .filter(x=>x.status==="Won")
+  .reduce((sum,x)=>sum+Number(x.quotation_amount||0),0);
+
+ $("revenue").textContent="$"+total.toLocaleString();
+
+ if(!leads.length){
+  $("records").innerHTML='<tr><td colspan="6" class="empty">No enquiries yet. Add your first customer.</td></tr>';
+  return;
+ }
+
+ $("records").innerHTML=leads.map(x=>`
+  <tr>
+   <td>${escapeHTML(x.customer_name)}</td>
+   <td>${escapeHTML(x.service)}</td>
+   <td>$${Number(x.quotation_amount||0).toLocaleString()}</td>
+   <td>${escapeHTML(x.follow_up_date||"")}</td>
+   <td><span class="status">${escapeHTML(x.status)}</span></td>
+   <td>
+    <select onchange="updateStatus('${escapeHTML(x.id)}',this.value)">
+     <option ${x.status==="New enquiry"?"selected":""}>New enquiry</option>
+     <option ${x.status==="Contacted"?"selected":""}>Contacted</option>
+     <option ${x.status==="Won"?"selected":""}>Won</option>
+     <option ${x.status==="Lost"?"selected":""}>Lost</option>
+    </select>
+    <button class="secondary" onclick="removeLead('${escapeHTML(x.id)}')">Delete</button>
+   </td>
+  </tr>
+ `).join("");
 }
 
 function exportData(){
  const blob=new Blob([JSON.stringify(leads,null,2)],{type:"application/json"});
  const a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
+ const url=URL.createObjectURL(blob);
+ a.href=url;
  a.download="followup-records.json";
  a.click();
- URL.revokeObjectURL(a.href);
+ URL.revokeObjectURL(url);
 }
 
-render();
+// Restore an existing login session when the page opens.
+async function startApp(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showMessage("Could not check your login: "+error.message,"error");
+  return;
+ }
+
+ await handleSession(data.session);
+}
+
+startApp();
 </script>
 </body>
 </html>
